@@ -99,7 +99,7 @@ Without `--remote`, `db push` only changes the local database. The project ref i
 
 ## Tests
 
-`npm test` needs nothing. The other two create test accounts, so they need the **local** database, emptied before each run.
+`npm test` needs nothing. GitHub runs all three on every branch. To run the other two yourself, use the **local** database, emptied before each run, because they create test accounts.
 
 ```sh
 # access rules
@@ -119,11 +119,34 @@ npm run test:site                      # in a second terminal
 
 ## Going live and going back
 
-The live site is published from a private repository connected to Cloudflare. Push to its `main` branch. Cloudflare builds the site with `npm run build` and publishes `dist`. The result shows next to the commit on GitHub. Cloudflare does not wait for the GitHub checks, so run `npm test` before you push.
+The live site is published from a private repository connected to Cloudflare. It is worked on like this.
+
+Never push a change straight to `main`. Test it on its own branch first:
+
+```sh
+git switch -c <short-name>            # start a branch
+git push -u origin <short-name>       # GitHub now runs every check on it
+# wait until "build" and "site" are both green on GitHub, then:
+git switch main && git pull
+git merge --ff-only <short-name>
+git push                              # this puts it live
+git push origin --delete <short-name>
+```
+
+If `--ff-only` refuses, `main` has moved on. Run `git rebase main` on your branch, push it again and wait for the checks again.
+
+| Check | What it runs |
+|---|---|
+| `build` | Unit tests, types and the build |
+| `site` | The access rules, then the whole site as five people, on a throwaway database |
+
+Cloudflare builds `main` with `npm run build` and publishes `dist`. That command runs the unit tests first, so if one fails nothing is published and the old version stays online. Cloudflare does not wait for the `site` check, and GitHub's free plan cannot block a push to `main` in a private repository. Waiting for green is a rule to follow.
+
+**Versions:** each release has a label such as `v1.1.0`. Raise the version in `package.json` with the change, and after it is live run `git tag -a v1.2.0 -m "What changed"` and `git push origin v1.2.0`. `git tag -n` lists them.
 
 **Other branches:** Cloudflare can also publish a preview address for each branch. A preview uses the **live database**, so changes made there are real.
 
-**To go back to an earlier version:** in Cloudflare, open **Workers & Pages**, then `protrack`, then **Deployments**. Open the menu next to the version you want and choose **Rollback to this deployment**. This changes the website only, not the database. The next push to `main` publishes over it, so also undo the change in Git.
+**To go back to an earlier version:** in Cloudflare, open **Workers & Pages**, then `protrack`, then **Deployments**. Open the menu next to the version you want and choose **Rollback to this deployment**. This changes the website only, not the database. The next push to `main` publishes over it, so also undo the change in Git. To see what changed since a version, run `git diff v1.1.0`. To undo a commit, use `git revert <commit>` on a branch.
 
 ## Backups
 

@@ -1,10 +1,10 @@
 {
   "name": "protrack",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Production tracking for Design, Print and Heat press",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "vitest run && tsc --noEmit && vite build",
     "preview": "vite preview",
     "db": "supabase start",
     "test": "vitest run",

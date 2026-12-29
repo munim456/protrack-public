@@ -44,7 +44,7 @@ The database enforces these rules, not only the screens. The customers page and 
 | Hosting | Cloudflare Pages |
 | Code and automatic checks | GitHub and GitHub Actions |
 
-This is a public copy of the code. The live site is published from a separate private repository.
+This is a public copy of the code. The live site is published from a separate private repository. Changes are made on their own branch and tested there by GitHub first. The steps are in the [technical guide](docs/technical-guide.md#going-live-and-going-back).
 
 ## Run it on your computer
 
@@ -72,7 +72,7 @@ To look at the screens without any database, run `npm run preview:design`, then 
 | Command | What it checks |
 |---|---|
 | `npm test` | The calculations, dates, typed order lists and messages. Takes seconds and needs no database. |
-| `npm run build` | The types, then builds the site into `dist`. |
+| `npm run build` | The same tests and the types, then builds the site into `dist`. |
 | `npm run test:rules -- <database>` | The access rules in the database. Needs an empty local database. |
 | `npm run test:site` | The whole site with five people, on computer and phone sizes. Needs an empty local database. |
 

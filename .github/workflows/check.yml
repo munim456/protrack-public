@@ -1,14 +1,15 @@
-# Runs the unit tests, type-checks and builds every change. It publishes nothing and needs no secrets.
+# Tests every change on its own branch, before it is moved to main. It publishes nothing and needs no secrets.
 name: Check
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,8 +17,45 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
-      - run: npm run build
+      - run: npm run build # runs the unit tests first
         env:
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_KEY: placeholder
+  # Access rules, then the whole site as five accounts, on a throwaway database inside this job. Never the live one.
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start a local database
+        run: npx supabase start -x logflare,vector,studio,imgproxy,edge-runtime,postgres-meta,mailpit,supavisor,storage-api
+      - name: Access rules
+        run: npm run test:rules -- "$DB"
+      - name: Empty the database
+        run: npx supabase db reset
+      - name: Build the site for the local database
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_KEY: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH # the same on every computer
+      - name: The whole site as five people
+        run: |
+          mkdir -p shots
+          npx vite preview --port 4173 --host localhost &
+          curl -sf --retry 20 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:4173
+          npm run test:site
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screens
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 7
