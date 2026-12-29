@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-preview
+shots
+.env.local
+supabase/.temp
+supabase/.branches
+__pycache__

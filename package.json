@@ -1,0 +1,34 @@
+{
+  "name": "protrack",
+  "version": "1.0.0",
+  "description": "Production tracking for Design, Print and Heat press",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "db": "supabase start",
+    "test": "vitest run",
+    "test:rules": "python3 supabase/tests/run.py",
+    "preview:design": "vite build --mode demo",
+    "test:site": "node tests/e2e.mjs http://localhost:4173 postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.66.1",
+    "supabase": "^3.8.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "private": true,
+  "type": "module"
+}
